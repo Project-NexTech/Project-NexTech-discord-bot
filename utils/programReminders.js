@@ -484,11 +484,11 @@ function buildReminderContent(program, resolved, { startsAt, testUserId }) {
 
 	const roster = [...groups].map(([role, names]) => `${role}: ${names.join(', ')}`).join(' · ');
 	const lines = [
-		`⏰ **Reminder:** ${program.course || 'Your program'} starts <t:${Math.floor(startsAt / 1000)}:R>`,
+		`**Reminder:** ${program.course || 'Your program'} starts <t:${Math.floor(startsAt / 1000)}:R>`,
 		roster,
 	];
 	if (testUserId) {
-		lines.push(`🧪 Test mode: pinging <@${testUserId}> instead of the volunteers above.`);
+		lines.push(`Test mode: pinging <@${testUserId}> instead of the volunteers above.`);
 	}
 
 	const users = testUserId
@@ -702,9 +702,9 @@ async function logUnpingableNames(client, post, names) {
  */
 async function sendReminderDms(client, post, resolved, embed) {
 	const unix = Math.floor(post.startsAt / 1000);
-	let content = `⏰ **Reminder:** ${post.program.course || 'Your program'} starts <t:${unix}:R>`;
+	let content = `**Reminder:** ${post.program.course || 'Your program'} starts <t:${unix}:R>`;
 	if (config.testUserId) {
-		content += `\n🧪 Test mode: this DM would go to ${resolved.map(person => person.name).join(', ')}.`;
+		content += `\nTest mode: this DM would go to ${resolved.map(person => person.name).join(', ')}.`;
 	}
 
 	const userIds = config.testUserId
