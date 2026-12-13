@@ -3,6 +3,7 @@ const sheetsManager = require('../utils/sheets');
 const { startCalendarSync } = require('../utils/calendarSync');
 const { startHourApprovalSync } = require('../utils/hourApprovalSync');
 const { restoreHourAuditSessions } = require('../utils/hourAudit');
+const { startProgramReminders } = require('../utils/programReminders');
 const memberCache = require('../utils/memberCache');
 const welcomeMessages = require('../utils/welcomeMessages');
 
@@ -110,6 +111,26 @@ module.exports = {
 		}
 		catch (error) {
 			console.error('❌ Failed to restore hour audit sessions:', error.message);
+		}
+
+		// Start program reminder posts (if enabled)
+		const programReminderRaw = process.env.PROGRAM_REMINDER_ENABLED;
+		const programReminderEnabled = programReminderRaw === 'true';
+		if (programReminderEnabled) {
+			try {
+				const pollMinutes = parseFloat(process.env.PROGRAM_REMINDER_POLL_MINUTES);
+				startProgramReminders(client, pollMinutes > 0 ? pollMinutes : 10);
+				console.log('✅ Program reminders started');
+			}
+			catch (error) {
+				console.error('❌ Failed to start program reminders:', error.message);
+			}
+		}
+		else if (programReminderRaw === undefined || programReminderRaw === null || programReminderRaw === '') {
+			console.warn('⚠️ Program reminders are not running — PROGRAM_REMINDER_ENABLED is not set in your .env file. Set it to true to post reminders before programs.');
+		}
+		else {
+			console.log('ℹ️ Program reminders are intentionally disabled (PROGRAM_REMINDER_ENABLED=false)');
 		}
 
 		// Start periodic check for users who left the server (if enabled)
